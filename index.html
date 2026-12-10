@@ -7,95 +7,265 @@
 <title>ARIA QUIZ</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d1d;color:white;font-family:Tahoma,Arial}
-main{max-width:650px;margin:45px auto;padding:20px}
-.card{background:#151e38;border:1px solid #34456f;border-radius:22px;padding:25px;box-shadow:0 15px 45px #0007}
-h1{text-align:center;color:#69d9ff;font-size:36px}
-p{text-align:center;color:#bdc9e5}
-input,button{width:100%;padding:15px;margin-top:12px;border-radius:12px;font-size:16px}
-input{background:#0b1329;color:white;border:1px solid #53658c}
-button{background:#168bd2;color:white;border:0;font-weight:bold}
-button:disabled{opacity:.5}
-#quiz{display:none}
-.question{background:#202c4b;padding:15px;border-radius:14px;margin-top:18px}
-.option{background:#34466c;margin-top:8px;padding:12px;border-radius:9px;cursor:pointer}
-#status{direction:rtl;text-align:center;margin-top:15px}
+body{
+ margin:0;min-height:100vh;
+ background:linear-gradient(135deg,#10002b,#240046,#3c096c);
+ color:white;font-family:Tahoma,Arial,sans-serif;
+ display:flex;justify-content:center;align-items:center;
+ padding:18px
+}
+.container{
+ width:100%;max-width:520px;
+ background:#240046;border:1px solid #7209b7;
+ border-radius:25px;padding:25px;
+ box-shadow:0 15px 45px #0008
+}
+header{text-align:center;margin-bottom:25px}
+.logo{font-size:32px;font-weight:bold;color:#f72585}
+.subtitle{color:#d8c5ec;margin-top:10px}
+input{
+ width:100%;padding:16px;border:2px solid #7209b7;
+ border-radius:13px;background:#10002b;color:white;
+ font-size:17px;text-align:center;outline:none
+}
+button{
+ width:100%;padding:15px;margin-top:15px;
+ border:0;border-radius:13px;
+ background:linear-gradient(90deg,#7209b7,#f72585);
+ color:white;font-size:17px;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none}
+.progress{
+ height:10px;background:#10002b;border-radius:20px;
+ overflow:hidden;margin:15px 0
+}
+.progress div{
+ height:100%;width:0;background:#f72585;
+ transition:width .3s
+}
+.info{display:flex;justify-content:space-between;color:#e4cfff;font-size:13px}
+.question{
+ background:#10002b;padding:20px;border-radius:15px;
+ font-size:19px;line-height:2;margin:18px 0
+}
+.option{
+ width:100%;text-align:right;background:#3c096c;
+ border:1px solid #7209b7;padding:14px;
+ margin:8px 0;border-radius:12px;color:white;
+ font-size:16px;cursor:pointer
+}
+.option.selected{background:#7209b7;border:2px solid #f72585}
+.option:disabled{opacity:1}
+.result{text-align:center;padding:20px 0}
+.score{font-size:55px;color:#f72585;font-weight:bold;margin:15px}
+.small{font-size:13px;color:#d8c5ec;line-height:2}
+.error{color:#ff8090;text-align:center;margin-top:12px}
 </style>
 </head>
 <body>
-<main>
-<section class="card">
-<h1>ARIA QUIZ</h1>
-<p>آزمون آنلاین و رقابت دوستانه</p>
-<div id="login">
-<input id="name" placeholder="نام شرکت‌کننده">
-<button onclick="start()">شروع آزمون</button>
-<div id="status">در حال بررسی ارتباط سرور...</div>
-</div>
-<div id="quiz">
-<h2 id="number"></h2>
-<div id="question"></div>
-<div id="options"></div>
-<button onclick="next()">سؤال بعدی</button>
-</div>
-<div id="result" style="display:none;text-align:center">
-<h2>آزمون تمام شد!</h2>
-<h1 id="score"></h1>
-<p>امتیاز شما</p>
-</div>
+<div class="container">
+<header>
+ <div class="logo">ARIA QUIZ</div>
+ <div class="subtitle">آزمون هوشمند دانایی</div>
+</header>
+
+<section id="welcome">
+ <h2>به آزمون خوش آمدی!</h2>
+ <p class="small">برای شروع، نام خودت را وارد کن.</p>
+ <input id="playerName" maxlength="50" placeholder="نام شما چیست؟">
+ <button id="startBtn" onclick="startQuiz()">شروع آزمون</button>
+ <div id="welcomeError" class="error"></div>
 </section>
-</main>
+
+<section id="quiz" class="hidden">
+ <div class="info">
+  <span id="questionNumber">سؤال ۱ از ۴۰</span>
+  <span id="answered">پاسخ داده شده: ۰</span>
+ </div>
+ <div class="progress"><div id="progressBar"></div></div>
+ <div class="question" id="questionText"></div>
+ <div id="options"></div>
+ <button id="nextBtn" disabled onclick="nextQuestion()">سؤال بعدی</button>
+ <div id="quizError" class="error"></div>
+</section>
+
+<section id="result" class="hidden result">
+ <h2>آزمون به پایان رسید!</h2>
+ <div class="score" id="scoreText">۰</div>
+ <h3 id="percentText"></h3>
+ <p id="participantCode" class="small"></p>
+ <p class="small">نتیجه شما با موفقیت ثبت شد.</p>
+ <button onclick="location.reload()">آزمون دوباره</button>
+</section>
+</div>
+
 <script>
-const API="https://script.google.com/macros/s/AKfycbytN-I9Voog9mLhyCgJxY9YV-HDI24YggNYxwelI9wYRTYFGkuSPkN6DJtRGPOVZEPx/exec";
+const API = "https://script.google.com/macros/s/AKfycbytN-I9Voog9mLhyCgJxY9YV-HDI24YggNYxwelI9wYRTYFGkuSPkN6DJtRGPOVZEPx/exec";
 
-const questions=[
-{q:"پایتخت ایران کدام شهر است؟",a:["تهران","شیراز","اصفهان","تبریز"],c:0},
-{q:"حاصل ۵ + ۷ چند است؟",a:["۱۰","۱۱","۱۲","۱۳"],c:2},
-{q:"کدام سیاره به سیاره سرخ معروف است؟",a:["زمین","مریخ","زهره","مشتری"],c:1},
-{q:"کدام جانور پستاندار است؟",a:["ماهی","قورباغه","گربه","مار"],c:2}
-];
-let index=0,points=0,selected=false;
-const status=document.getElementById("status");
+let questions = [];
+let answers = [];
+let current = 0;
+let player = "";
 
-fetch(API)
-.then(r=>r.text())
-.then(t=>{status.textContent="ارتباط اولیه با سرور برقرار است."})
-.catch(()=>{status.textContent="خطا در ارتباط سرور";});
+function requestServer(params){
+ return new Promise((resolve,reject)=>{
+  const callback = "ariaCallback_" + Date.now() + "_" +
+    Math.floor(Math.random()*1000000);
+  const script = document.createElement("script");
+  const timeout = setTimeout(()=>{
+   cleanup();
+   reject(new Error("زمان اتصال به سرور تمام شد."));
+  },20000);
 
-function start(){
-if(!document.getElementById("name").value.trim()){
-alert("نامت را وارد کن");return;
+  function cleanup(){
+   clearTimeout(timeout);
+   delete window[callback];
+   script.remove();
+  }
+
+  window[callback] = data=>{
+   cleanup();
+   resolve(data);
+  };
+
+  script.onerror=()=>{
+   cleanup();
+   reject(new Error("ارتباط با سرور برقرار نشد."));
+  };
+
+  const query = new URLSearchParams({
+   ...params,
+   callback:callback
+  });
+
+  script.src=API+"?"+query.toString();
+  document.body.appendChild(script);
+ });
 }
-document.getElementById("login").style.display="none";
-document.getElementById("quiz").style.display="block";
-show();
+
+async function startQuiz(){
+ const name=document.getElementById("playerName").value.trim();
+ const error=document.getElementById("welcomeError");
+ const btn=document.getElementById("startBtn");
+
+ if(!name){
+  error.textContent="لطفاً نام خود را وارد کن.";
+  return;
+ }
+
+ player=name;
+ btn.disabled=true;
+ btn.textContent="در حال اتصال...";
+ error.textContent="";
+
+ try{
+  const data=await requestServer({action:"questions"});
+  if(data.status!=="OK" || !data.questions || data.questions.length!==40){
+   throw new Error("سؤالات از سرور دریافت نشدند.");
+  }
+
+  questions=data.questions;
+  answers=Array(questions.length).fill(-1);
+  current=0;
+
+  document.getElementById("welcome").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+ }catch(e){
+  error.textContent=e.message;
+  btn.disabled=false;
+  btn.textContent="شروع آزمون";
+ }
 }
-function show(){
-selected=false;
-document.getElementById("number").textContent="سؤال "+(index+1);
-document.getElementById("question").textContent=questions[index].q;
-const box=document.getElementById("options");
-box.innerHTML="";
-questions[index].a.forEach((a,i)=>{
-const b=document.createElement("div");
-b.className="option";
-b.textContent=a;
-b.onclick=()=>{
-if(selected)return;
-selected=true;
-if(i===questions[index].c)points++;
-b.style.background="#167c62";
-};
-box.appendChild(b);
-});
+
+function showQuestion(){
+ const q=questions[current];
+
+ document.getElementById("questionNumber").textContent=
+  "سؤال "+(current+1)+" از "+questions.length;
+
+ document.getElementById("answered").textContent=
+  "پاسخ داده شده: "+answers.filter(a=>a!==-1).length;
+
+ document.getElementById("progressBar").style.width=
+  (current/questions.length*100)+"%";
+
+ document.getElementById("questionText").textContent=q.question;
+
+ const box=document.getElementById("options");
+ box.innerHTML="";
+
+ q.options.forEach((option,index)=>{
+  const button=document.createElement("button");
+  button.className="option";
+  button.textContent=(index+1)+" ـ "+option;
+
+  if(answers[current]===index){
+   button.classList.add("selected");
+  }
+
+  button.onclick=()=>{
+   answers[current]=index;
+   showQuestion();
+  };
+
+  box.appendChild(button);
+ });
+
+ const next=document.getElementById("nextBtn");
+ next.disabled=answers[current]===-1;
+ next.textContent=current===questions.length-1?
+  "ثبت پاسخ‌ها و پایان آزمون":"سؤال بعدی";
+
+ document.getElementById("quizError").textContent="";
 }
-function next(){
-if(!selected){alert("یک گزینه انتخاب کن");return;}
-index++;
-if(index<questions.length){show();return;}
-document.getElementById("quiz").style.display="none";
-document.getElementById("result").style.display="block";
-document.getElementById("score").textContent=points+" از "+questions.length;
+
+async function nextQuestion(){
+ if(answers[current]===-1)return;
+
+ if(current<questions.length-1){
+  current++;
+  showQuestion();
+  return;
+ }
+
+ await submitQuiz();
+}
+
+async function submitQuiz(){
+ const btn=document.getElementById("nextBtn");
+ btn.disabled=true;
+ btn.textContent="در حال ثبت نتیجه...";
+
+ try{
+  const data=await requestServer({
+   action:"submit",
+   name:player,
+   answers:answers.join(",")
+  });
+
+  if(data.status!=="OK"){
+   throw new Error(data.message||"ثبت نتیجه انجام نشد.");
+  }
+
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+
+  document.getElementById("scoreText").textContent=
+   data.score+" از "+data.total;
+
+  document.getElementById("percentText").textContent=
+   "درصد شما: "+data.percent+"٪";
+
+  document.getElementById("participantCode").textContent=
+   "کد شرکت‌کننده: "+data.code;
+
+ }catch(e){
+  document.getElementById("quizError").textContent=e.message;
+  btn.disabled=false;
+  btn.textContent="تلاش دوباره برای ثبت نتیجه";
+ }
 }
 </script>
 </body>
