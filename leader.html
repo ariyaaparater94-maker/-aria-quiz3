@@ -3,162 +3,128 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARIA QUIZ | مدیریت</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:20px;
- background:linear-gradient(135deg,#10002b,#3c096c);
- color:white;font-family:Tahoma,Arial;
-}
-.container{max-width:950px;margin:30px auto}
-.card{
- background:#240046;padding:22px;
- border-radius:20px;
- box-shadow:0 10px 35px #0006;
-}
-h1{text-align:center;color:#f72585;font-size:32px}
-input,button{
- width:100%;padding:15px;margin-top:14px;
- border:0;border-radius:12px;font-size:16px;
-}
+body{margin:0;background:#10002b;color:white;font-family:Tahoma,Arial;padding:20px}
+main{max-width:900px;margin:35px auto;background:#240046;padding:24px;border-radius:20px}
+h1{text-align:center;color:#ff4d9d}
+input,button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px}
 input{background:#fff;color:#222}
-button{background:#f72585;color:white;font-weight:bold}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
-.stat{background:#3c096c;padding:18px;border-radius:14px;text-align:center}
-.stat b{display:block;font-size:25px;color:#ff80b5;margin-top:9px}
-table{width:100%;border-collapse:collapse;margin-top:20px}
-th,td{padding:13px;border-bottom:1px solid #ffffff30;text-align:center}
-th{color:#ff80b5}
-.tablewrap{overflow-x:auto}
-.error{color:#ff6978;text-align:center}
-.hidden{display:none}
-@media(max-width:550px){.stats{grid-template-columns:1fr}}
+button{background:#f72585;color:white;font-weight:bold;cursor:pointer}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#3c096c;padding:16px;border-radius:12px;flex:1;min-width:130px;text-align:center}
+table{width:100%;border-collapse:collapse;margin-top:20px;background:#3c096c}
+th,td{padding:12px;border-bottom:1px solid #7040a0;text-align:center}
+#dashboard{display:none;overflow-x:auto}
+#message{text-align:center;color:#ffd166}
 </style>
 </head>
 <body>
-<div class="container">
-<div class="card">
-<h1>👑 ARIA QUIZ</h1>
-<p style="text-align:center">کنترل‌سنتر خصوصی مدیریت</p>
-
-<div id="login">
+<main>
+<h1>ARIA QUIZ</h1>
+<section id="login">
+<h3>ورود مدیریت</h3>
 <input id="code" type="password" placeholder="کد مدیریت">
 <button onclick="login()">ورود به پنل</button>
-<p id="msg" class="error"></p>
-</div>
+<p id="message"></p>
+</section>
 
-<div id="dashboard" class="hidden">
+<section id="dashboard">
 <div class="stats">
-<div class="stat">شرکت‌کنندگان<b id="count">۰</b></div>
-<div class="stat">بهترین امتیاز<b id="best">۰</b></div>
-<div class="stat">میانگین درصد<b id="avg">۰٪</b></div>
+<div class="stat">تعداد شرکت‌کنندگان<h2 id="count">۰</h2></div>
+<div class="stat">بالاترین امتیاز<h2 id="best">۰</h2></div>
+<div class="stat">میانگین درصد<h2 id="average">۰٪</h2></div>
 </div>
-<button onclick="refresh()">🔄 تازه‌سازی</button>
-<div class="tablewrap">
+<button onclick="refresh()">به‌روزرسانی نتایج</button>
 <table>
-<thead><tr>
-<th>رتبه</th><th>نام</th><th>کد</th>
-<th>امتیاز</th><th>درصد</th><th>زمان</th>
-</tr></thead>
+<thead><tr><th>نام</th><th>کد</th><th>امتیاز</th><th>درصد</th><th>تاریخ</th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
-</div>
-</div>
-</div>
-</div>
-
+<p id="status"></p>
+</section>
+</main>
 <script>
 const API="https://script.google.com/macros/s/AKfycbytN-I9Voog9mLhyCgJxY9YV-HDI24YggNYxwelI9wYRTYFGkuSPkN6DJtRGPOVZEPx/exec";
+let adminCode="";
 
 function request(params){
  return new Promise((resolve,reject)=>{
-  const cb="ariaAdminCallback";
+  const callback="ariaAdminCallback";
+  const old=document.getElementById("apiScript");
+  if(old) old.remove();
   const script=document.createElement("script");
+  script.id="apiScript";
   const timer=setTimeout(()=>{
-   cleanup();reject(new Error("زمان اتصال تمام شد"));
-  },20000);
-
+   cleanup();
+   reject(new Error("پاسخی از سرور دریافت نشد"));
+  },15000);
   function cleanup(){
    clearTimeout(timer);
-   delete window[cb];
+   delete window[callback];
    script.remove();
   }
-
-  window[cb]=data=>{
-   cleanup();resolve(data);
+  window[callback]=data=>{
+   cleanup();
+   resolve(data);
   };
-
-  script.src=API+"?"+new URLSearchParams({
-   ...params,callback:cb
-  }).toString();
-
   script.onerror=()=>{
-   cleanup();reject(new Error("اتصال به سرور برقرار نشد"));
+   cleanup();
+   reject(new Error("اتصال به سرور برقرار نشد"));
   };
+  const query=new URLSearchParams({...params,callback});
+  script.src=API+"?"+query.toString();
   document.body.appendChild(script);
  });
 }
 
 async function login(){
- const code=document.getElementById("code").value.trim();
- const msg=document.getElementById("msg");
- if(!code){msg.textContent="کد مدیریت را وارد کن";return}
- msg.textContent="در حال بررسی کد...";
-
+ const input=document.getElementById("code").value.trim();
+ const msg=document.getElementById("message");
+ if(!input){msg.textContent="کد مدیریت را وارد کن";return;}
+ msg.textContent="در حال بررسی...";
  try{
-  const data=await request({action:"admin",code});
-  if(data.status!=="OK")throw new Error(data.message||"کد اشتباه است");
-
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  show(data.rows||[]);
- }catch(e){msg.textContent=e.message}
-}
-
-function show(data){
- const rows=document.getElementById("rows");
- rows.replaceChildren();
-
- const scores=data.map(r=>Number(r.score)||0);
- document.getElementById("count").textContent=data.length;
- document.getElementById("best").textContent=
-  data.length?Math.max(...scores)+" از 40":"۰";
-
- const avg=data.length?
-  Math.round(data.reduce((s,r)=>s+(Number(r.percent)||0),0)/data.length):0;
- document.getElementById("avg").textContent=avg+"٪";
-
- data.sort((a,b)=>Number(b.score)-Number(a.score));
-
- data.forEach((r,i)=>{
-  const tr=document.createElement("tr");
-  const values=[
-   i+1,r.name,r.code,
-   r.score+" از "+r.total,
-   r.percent+"٪",
-   r.date?new Date(r.date).toLocaleString("fa-IR"):"—"
-  ];
-  values.forEach(v=>{
-   const td=document.createElement("td");
-   td.textContent=v;
-   tr.appendChild(td);
-  });
-  rows.appendChild(tr);
- });
-}
-
-async function refresh(){
- try{
-  const data=await request({
-   action:"admin",
-   code:document.getElementById("code").value.trim()
-  });
-  if(data.status!=="OK")throw new Error(data.message);
-  show(data.rows||[]);
+  const data=await request({action:"admin",code:input});
+  if(data.status!=="OK") throw new Error(data.message||"ورود ناموفق بود");
+  adminCode=input;
+  document.getElementById("login").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  showData(data.rows||[]);
  }catch(e){
-  alert(e.message||"خطا در دریافت اطلاعات");
+  msg.textContent=e.message;
+ }
+}
+
+function showData(rows){
+ rows.sort((a,b)=>Number(b.score)-Number(a.score));
+ document.getElementById("count").textContent=rows.length;
+ document.getElementById("best").textContent=rows.length?Math.max(...rows.map(r=>Number(r.score)||0))+" از ۴۰":"۰";
+ const avg=rows.length?rows.reduce((s,r)=>s+(Number(r.percent)||0),0)/rows.length:0;
+ document.getElementById("average").textContent=avg.toFixed(1)+"٪";
+ document.getElementById("rows").innerHTML=rows.map(r=>`
+ <tr>
+ <td>${safe(r.name)}</td>
+ <td>${safe(r.code)}</td>
+ <td>${safe(r.score)} از ${safe(r.total)}</td>
+ <td>${safe(r.percent)}٪</td>
+ <td>${safe(r.date)}</td>
+ </tr>`).join("");
+ document.getElementById("status").textContent="نتایج با موفقیت دریافت شدند.";
+}
+function safe(value){
+ const el=document.createElement("span");
+ el.textContent=String(value??"");
+ return el.innerHTML;
+}
+async function refresh(){
+ document.getElementById("status").textContent="در حال دریافت...";
+ try{
+  const data=await request({action:"admin",code:adminCode});
+  if(data.status!=="OK") throw new Error(data.message||"خطا");
+  showData(data.rows||[]);
+ }catch(e){
+  document.getElementById("status").textContent=e.message;
  }
 }
 </script>
