@@ -8,63 +8,65 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;
- background:linear-gradient(135deg,#10002b,#240046,#3c096c);
+ margin:0;min-height:100vh;padding:18px;
+ background:linear-gradient(135deg,#10002B,#240046,#3C096C);
  color:white;font-family:Tahoma,Arial,sans-serif;
- display:flex;justify-content:center;align-items:center;
- padding:18px
+ display:flex;justify-content:center;align-items:center
 }
 .container{
- width:100%;max-width:520px;
- background:#240046;border:1px solid #7209b7;
- border-radius:25px;padding:25px;
- box-shadow:0 15px 45px #0008
+ width:100%;max-width:520px;background:#240046;
+ border:1px solid #7209B7;border-radius:25px;
+ padding:25px;box-shadow:0 15px 45px #0008
 }
 header{text-align:center;margin-bottom:25px}
-.logo{font-size:32px;font-weight:bold;color:#f72585}
-.subtitle{color:#d8c5ec;margin-top:10px}
+.logo{font-size:32px;font-weight:bold;color:#F72585}
+.subtitle{color:#D8C5EC;margin-top:10px}
 input{
- width:100%;padding:16px;border:2px solid #7209b7;
- border-radius:13px;background:#10002b;color:white;
+ width:100%;padding:16px;border:2px solid #7209B7;
+ border-radius:13px;background:#10002B;color:white;
  font-size:17px;text-align:center;outline:none
 }
 button{
  width:100%;padding:15px;margin-top:15px;
  border:0;border-radius:13px;
- background:linear-gradient(90deg,#7209b7,#f72585);
+ background:linear-gradient(90deg,#7209B7,#F72585);
  color:white;font-size:17px;font-weight:bold;cursor:pointer
 }
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.6;cursor:not-allowed}
 .hidden{display:none}
 .progress{
- height:10px;background:#10002b;border-radius:20px;
+ height:10px;background:#10002B;border-radius:20px;
  overflow:hidden;margin:15px 0
 }
 .progress div{
- height:100%;width:0;background:#f72585;
- transition:width .3s
+ height:100%;width:0;background:#F72585;transition:width .3s
 }
-.info{display:flex;justify-content:space-between;color:#e4cfff;font-size:13px}
+.info{display:flex;justify-content:space-between;color:#E4CFFF;font-size:13px}
 .question{
- background:#10002b;padding:20px;border-radius:15px;
+ background:#10002B;padding:20px;border-radius:15px;
  font-size:19px;line-height:2;margin:18px 0
 }
 .option{
- width:100%;text-align:right;background:#3c096c;
- border:1px solid #7209b7;padding:14px;
- margin:8px 0;border-radius:12px;color:white;
- font-size:16px;cursor:pointer
+ width:100%;text-align:right;background:#3C096C;
+ border:1px solid #7209B7;padding:14px;margin:8px 0;
+ border-radius:12px;color:white;font-size:16px;cursor:pointer
 }
-.option.selected{background:#7209b7;border:2px solid #f72585}
-.option:disabled{opacity:1}
+.option.correct{
+ background:#16C784;border:2px solid #16C784;color:white
+}
+.option.wrong{
+ background:#F04455;border:2px solid #F04455;color:white
+}
+.option:disabled{opacity:1;cursor:not-allowed}
 .result{text-align:center;padding:20px 0}
-.score{font-size:55px;color:#f72585;font-weight:bold;margin:15px}
-.small{font-size:13px;color:#d8c5ec;line-height:2}
-.error{color:#ff8090;text-align:center;margin-top:12px}
+.score{font-size:48px;color:#F72585;font-weight:bold;margin:15px}
+.small{font-size:13px;color:#D8C5EC;line-height:2}
+.error{color:#FFD0D5;text-align:center;margin-top:12px;line-height:2}
 </style>
 </head>
 <body>
 <div class="container">
+
 <header>
  <div class="logo">ARIA QUIZ</div>
  <div class="subtitle">آزمون هوشمند دانایی</div>
@@ -80,24 +82,27 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <section id="quiz" class="hidden">
  <div class="info">
-  <span id="questionNumber">سؤال ۱ از ۴۰</span>
-  <span id="answered">پاسخ داده شده: ۰</span>
+  <span id="questionNumber"></span>
+  <span id="answered"></span>
  </div>
+
  <div class="progress"><div id="progressBar"></div></div>
  <div class="question" id="questionText"></div>
  <div id="options"></div>
+
+ <div id="feedback" class="error"></div>
  <button id="nextBtn" disabled onclick="nextQuestion()">سؤال بعدی</button>
- <div id="quizError" class="error"></div>
 </section>
 
 <section id="result" class="hidden result">
  <h2>آزمون به پایان رسید!</h2>
- <div class="score" id="scoreText">۰</div>
+ <div class="score" id="scoreText"></div>
  <h3 id="percentText"></h3>
  <p id="participantCode" class="small"></p>
- <p class="small">نتیجه شما با موفقیت ثبت شد.</p>
+ <p class="small">نتیجه آزمون شما ثبت شد.</p>
  <button onclick="location.reload()">آزمون دوباره</button>
 </section>
+
 </div>
 
 <script>
@@ -107,12 +112,16 @@ let questions = [];
 let answers = [];
 let current = 0;
 let player = "";
+let locked = false;
+let answerChecked = false;
 
 function requestServer(params){
  return new Promise((resolve,reject)=>{
   const callback = "ariaCallback_" + Date.now() + "_" +
-    Math.floor(Math.random()*1000000);
+   Math.floor(Math.random()*1000000);
+
   const script = document.createElement("script");
+
   const timeout = setTimeout(()=>{
    cleanup();
    reject(new Error("زمان اتصال به سرور تمام شد."));
@@ -129,7 +138,7 @@ function requestServer(params){
    resolve(data);
   };
 
-  script.onerror=()=>{
+  script.onerror = ()=>{
    cleanup();
    reject(new Error("ارتباط با سرور برقرار نشد."));
   };
@@ -139,92 +148,146 @@ function requestServer(params){
    callback:callback
   });
 
-  script.src=API+"?"+query.toString();
+  script.src = API + "?" + query.toString();
   document.body.appendChild(script);
  });
 }
 
 async function startQuiz(){
- const name=document.getElementById("playerName").value.trim();
- const error=document.getElementById("welcomeError");
- const btn=document.getElementById("startBtn");
+ const name = document.getElementById("playerName").value.trim();
+ const error = document.getElementById("welcomeError");
+ const btn = document.getElementById("startBtn");
 
  if(!name){
-  error.textContent="لطفاً نام خود را وارد کن.";
+  error.textContent = "لطفاً نام خود را وارد کن.";
   return;
  }
 
- player=name;
- btn.disabled=true;
- btn.textContent="در حال اتصال...";
- error.textContent="";
+ player = name;
+ btn.disabled = true;
+ btn.textContent = "در حال اتصال...";
+ error.textContent = "";
 
  try{
-  const data=await requestServer({action:"questions"});
-  if(data.status!=="OK" || !data.questions || data.questions.length!==40){
-   throw new Error("سؤالات از سرور دریافت نشدند.");
+  const data = await requestServer({action:"questions"});
+
+  if(data.status !== "OK" ||
+     !data.questions ||
+     data.questions.length !== 40){
+   throw new Error("دریافت سؤال‌ها ناموفق بود.");
   }
 
-  questions=data.questions;
-  answers=Array(questions.length).fill(-1);
-  current=0;
+  questions = data.questions;
+  answers = Array(questions.length).fill(-1);
+  current = 0;
 
   document.getElementById("welcome").classList.add("hidden");
   document.getElementById("quiz").classList.remove("hidden");
+
   showQuestion();
+
  }catch(e){
-  error.textContent=e.message;
-  btn.disabled=false;
-  btn.textContent="شروع آزمون";
+  error.textContent = e.message;
+  btn.disabled = false;
+  btn.textContent = "شروع آزمون";
  }
 }
 
 function showQuestion(){
- const q=questions[current];
+ locked = false;
+ answerChecked = false;
 
- document.getElementById("questionNumber").textContent=
-  "سؤال "+(current+1)+" از "+questions.length;
+ const q = questions[current];
 
- document.getElementById("answered").textContent=
-  "پاسخ داده شده: "+answers.filter(a=>a!==-1).length;
+ document.getElementById("questionNumber").textContent =
+  "سؤال " + (current+1) + " از " + questions.length;
 
- document.getElementById("progressBar").style.width=
-  (current/questions.length*100)+"%";
+ document.getElementById("answered").textContent =
+  "پاسخ داده شده: " + answers.filter(a=>a!==-1).length;
 
- document.getElementById("questionText").textContent=q.question;
+ document.getElementById("progressBar").style.width =
+  (current/questions.length*100) + "%";
 
- const box=document.getElementById("options");
- box.innerHTML="";
+ document.getElementById("questionText").textContent = q.question;
+
+ const box = document.getElementById("options");
+ box.innerHTML = "";
 
  q.options.forEach((option,index)=>{
-  const button=document.createElement("button");
-  button.className="option";
-  button.textContent=(index+1)+" ـ "+option;
-
-  if(answers[current]===index){
-   button.classList.add("selected");
-  }
-
-  button.onclick=()=>{
-   answers[current]=index;
-   showQuestion();
-  };
-
+  const button = document.createElement("button");
+  button.className = "option";
+  button.textContent = (index+1) + " ـ " + option;
+  button.onclick = ()=>selectAnswer(index);
   box.appendChild(button);
  });
 
- const next=document.getElementById("nextBtn");
- next.disabled=answers[current]===-1;
- next.textContent=current===questions.length-1?
-  "ثبت پاسخ‌ها و پایان آزمون":"سؤال بعدی";
+ const next = document.getElementById("nextBtn");
+ next.disabled = true;
+ next.textContent =
+  current === questions.length-1
+   ? "ثبت پاسخ‌ها و پایان آزمون"
+   : "سؤال بعدی";
 
- document.getElementById("quizError").textContent="";
+ document.getElementById("feedback").textContent = "";
+}
+
+async function selectAnswer(index){
+ if(locked) return;
+
+ locked = true;
+ answers[current] = index;
+
+ const buttons = document.querySelectorAll("#options .option");
+ buttons.forEach(button=>button.disabled=true);
+
+ const feedback = document.getElementById("feedback");
+ feedback.textContent = "در حال بررسی پاسخ...";
+
+ try{
+  const data = await requestServer({
+   action:"check",
+   question:current,
+   answer:index
+  });
+
+  if(data.status !== "OK"){
+   throw new Error(data.message || "بررسی پاسخ ناموفق بود.");
+  }
+
+  buttons.forEach((button,i)=>{
+   if(i === data.correctIndex){
+    button.classList.add("correct");
+   }
+
+   if(i === index && !data.correct){
+    button.classList.add("wrong");
+   }
+  });
+
+  feedback.textContent = data.correct
+   ? "آفرین! پاسخ درست است."
+   : "پاسخ اشتباه است؛ گزینه سبز پاسخ صحیح است.";
+
+  answerChecked = true;
+
+  document.getElementById("answered").textContent =
+   "پاسخ داده شده: " + answers.filter(a=>a!==-1).length;
+
+  document.getElementById("nextBtn").disabled = false;
+
+ }catch(e){
+  locked = false;
+  answers[current] = -1;
+
+  buttons.forEach(button=>button.disabled=false);
+  feedback.textContent = e.message + "؛ دوباره انتخاب کن.";
+ }
 }
 
 async function nextQuestion(){
- if(answers[current]===-1)return;
+ if(answers[current] === -1 || !answerChecked) return;
 
- if(current<questions.length-1){
+ if(current < questions.length-1){
   current++;
   showQuestion();
   return;
@@ -234,37 +297,37 @@ async function nextQuestion(){
 }
 
 async function submitQuiz(){
- const btn=document.getElementById("nextBtn");
- btn.disabled=true;
- btn.textContent="در حال ثبت نتیجه...";
+ const btn = document.getElementById("nextBtn");
+ btn.disabled = true;
+ btn.textContent = "در حال ثبت نتیجه...";
 
  try{
-  const data=await requestServer({
+  const data = await requestServer({
    action:"submit",
    name:player,
    answers:answers.join(",")
   });
 
-  if(data.status!=="OK"){
-   throw new Error(data.message||"ثبت نتیجه انجام نشد.");
+  if(data.status !== "OK"){
+   throw new Error(data.message || "ثبت نتیجه انجام نشد.");
   }
 
   document.getElementById("quiz").classList.add("hidden");
   document.getElementById("result").classList.remove("hidden");
 
-  document.getElementById("scoreText").textContent=
-   data.score+" از "+data.total;
+  document.getElementById("scoreText").textContent =
+   data.score + " از " + data.total;
 
-  document.getElementById("percentText").textContent=
-   "درصد شما: "+data.percent+"٪";
+  document.getElementById("percentText").textContent =
+   "درصد شما: " + data.percent + "٪";
 
-  document.getElementById("participantCode").textContent=
-   "کد شرکت‌کننده: "+data.code;
+  document.getElementById("participantCode").textContent =
+   "کد شرکت‌کننده: " + data.code;
 
  }catch(e){
-  document.getElementById("quizError").textContent=e.message;
-  btn.disabled=false;
-  btn.textContent="تلاش دوباره برای ثبت نتیجه";
+  document.getElementById("feedback").textContent = e.message;
+  btn.disabled = false;
+  btn.textContent = "تلاش دوباره برای ثبت نتیجه";
  }
 }
 </script>
