@@ -100,6 +100,7 @@ td{background:#10002B}
 <section id="leaderPanel" class="hidden">
  <h2 class="panel-title">پنل مدیریت ARIA QUIZ</h2>
  <p class="small">به پنل مدیریت خوش آمدی.</p>
+
  <div class="admin-card">
   <h3>امتیاز شرکت‌کنندگان</h3>
   <div id="leaderStats" class="small">در حال دریافت اطلاعات...</div>
@@ -111,11 +112,12 @@ td{background:#10002B}
   </div>
   <button onclick="refreshLeader()">به‌روزرسانی امتیازها</button>
  </div>
+
  <div class="admin-card">
   <h3>سؤال‌های آزمون</h3>
   <div id="leaderQuestions" class="small">در حال دریافت سؤال‌ها...</div>
+  <button onclick="loadLeaderQuestions()">به‌روزرسانی سؤال‌ها</button>
  </div>
- <button onclick="location.reload()">خروج از پنل مدیریت</button>
 </section>
 
 <section id="quiz" class="hidden">
@@ -151,6 +153,7 @@ let player="";
 let locked=false;
 let answerChecked=false;
 let logoTaps=0;
+let adminCode="";
 
 document.getElementById("logo").addEventListener("click",()=>{
  logoTaps++;
@@ -336,13 +339,17 @@ async function loginLeader(){
 
  btn.disabled=true;
  btn.textContent="در حال بررسی...";
+ error.textContent="";
 
  try{
   const data=await requestServer({action:"admin",code});
   if(data.status!=="OK")throw new Error(data.message||"کد مدیریت اشتباه است.");
 
+  adminCode=code;
+
   document.getElementById("leaderLogin").classList.add("hidden");
   document.getElementById("leaderPanel").classList.remove("hidden");
+
   showResults(data);
   await loadLeaderQuestions();
  }catch(e){
@@ -397,8 +404,7 @@ async function refreshLeader(){
  const stats=document.getElementById("leaderStats");
  stats.textContent="در حال به‌روزرسانی...";
  try{
-  const code=document.getElementById("leaderCode").value.trim();
-  const data=await requestServer({action:"admin",code});
+  const data=await requestServer({action:"admin",code:adminCode});
   if(data.status!=="OK")throw new Error(data.message||"خطا در دریافت نتایج");
   showResults(data);
  }catch(e){
