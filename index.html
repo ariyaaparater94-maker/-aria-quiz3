@@ -14,17 +14,18 @@ body{
  display:flex;justify-content:center;align-items:center
 }
 .container{
- width:100%;max-width:520px;background:#240046;
+ width:100%;max-width:650px;background:#240046;
  border:1px solid #7209B7;border-radius:25px;
  padding:25px;box-shadow:0 15px 45px #0008
 }
 header{text-align:center;margin-bottom:25px}
-.logo{font-size:32px;font-weight:bold;color:#F72585}
+.logo{font-size:32px;font-weight:bold;color:#F72585;cursor:pointer;user-select:none}
 .subtitle{color:#D8C5EC;margin-top:10px}
 input{
- width:100%;padding:16px;border:2px solid #7209B7;
- border-radius:13px;background:#10002B;color:white;
- font-size:17px;text-align:center;outline:none
+ width:100%;padding:16px;margin:7px 0;
+ border:2px solid #7209B7;border-radius:13px;
+ background:#10002B;color:white;font-size:17px;
+ text-align:center;outline:none
 }
 button{
  width:100%;padding:15px;margin-top:15px;
@@ -33,7 +34,7 @@ button{
  color:white;font-size:17px;font-weight:bold;cursor:pointer
 }
 button:disabled{opacity:.6;cursor:not-allowed}
-.hidden{display:none}
+.hidden{display:none!important}
 .progress{
  height:10px;background:#10002B;border-radius:20px;
  overflow:hidden;margin:15px 0
@@ -51,24 +52,31 @@ button:disabled{opacity:.6;cursor:not-allowed}
  border:1px solid #7209B7;padding:14px;margin:8px 0;
  border-radius:12px;color:white;font-size:16px;cursor:pointer
 }
-.option.correct{
- background:#16C784;border:2px solid #16C784;color:white
-}
-.option.wrong{
- background:#F04455;border:2px solid #F04455;color:white
-}
+.option.correct{background:#16C784;border:2px solid #16C784;color:white}
+.option.wrong{background:#F04455;border:2px solid #F04455;color:white}
 .option:disabled{opacity:1;cursor:not-allowed}
 .result{text-align:center;padding:20px 0}
 .score{font-size:48px;color:#F72585;font-weight:bold;margin:15px}
 .small{font-size:13px;color:#D8C5EC;line-height:2}
 .error{color:#FFD0D5;text-align:center;margin-top:12px;line-height:2}
+.panel-title{color:#F72585;text-align:center}
+.admin-card{
+ background:#10002B;border:1px solid #7209B7;
+ border-radius:14px;padding:15px;margin:12px 0;line-height:2
+}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:400px}
+th,td{border:1px solid #7209B7;padding:10px;text-align:center;font-size:13px}
+th{background:#3C096C;color:#F72585}
+td{background:#10002B}
+.question-admin{background:#10002B;padding:12px;border-radius:10px;margin:10px 0;line-height:2}
 </style>
 </head>
 <body>
 <div class="container">
 
 <header>
- <div class="logo">ARIA QUIZ</div>
+ <div class="logo" id="logo">ARIA QUIZ</div>
  <div class="subtitle">آزمون هوشمند دانایی</div>
 </header>
 
@@ -80,16 +88,44 @@ button:disabled{opacity:.6;cursor:not-allowed}
  <div id="welcomeError" class="error"></div>
 </section>
 
+<section id="leaderLogin" class="hidden">
+ <h2 class="panel-title">ورود مدیریت</h2>
+ <p class="small">کد مدیریت را وارد کنید.</p>
+ <input id="leaderCode" type="password" placeholder="کد مدیریت">
+ <button id="leaderBtn" onclick="loginLeader()">تأیید و ورود</button>
+ <button onclick="closeLeader()">بازگشت</button>
+ <div id="leaderError" class="error"></div>
+</section>
+
+<section id="leaderPanel" class="hidden">
+ <h2 class="panel-title">پنل مدیریت ARIA QUIZ</h2>
+ <p class="small">به پنل مدیریت خوش آمدی.</p>
+ <div class="admin-card">
+  <h3>امتیاز شرکت‌کنندگان</h3>
+  <div id="leaderStats" class="small">در حال دریافت اطلاعات...</div>
+  <div class="table-wrap">
+   <table>
+    <thead id="resultsHead"></thead>
+    <tbody id="resultsBody"></tbody>
+   </table>
+  </div>
+  <button onclick="refreshLeader()">به‌روزرسانی امتیازها</button>
+ </div>
+ <div class="admin-card">
+  <h3>سؤال‌های آزمون</h3>
+  <div id="leaderQuestions" class="small">در حال دریافت سؤال‌ها...</div>
+ </div>
+ <button onclick="location.reload()">خروج از پنل مدیریت</button>
+</section>
+
 <section id="quiz" class="hidden">
  <div class="info">
   <span id="questionNumber"></span>
   <span id="answered"></span>
  </div>
-
  <div class="progress"><div id="progressBar"></div></div>
  <div class="question" id="questionText"></div>
  <div id="options"></div>
-
  <div id="feedback" class="error"></div>
  <button id="nextBtn" disabled onclick="nextQuestion()">سؤال بعدی</button>
 </section>
@@ -106,23 +142,37 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </div>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbytN-I9Voog9mLhyCgJxY9YV-HDI24YggNYxwelI9wYRTYFGkuSPkN6DJtRGPOVZEPx/exec";
+const API="https://script.google.com/macros/s/AKfycbyqbXB4Mtuyr5TsNlxiv5sJ5X1V3qBhbt_Q6oCzeVfQ0aALVL6W_XG68GTcgmhY2G-5/exec";
 
-let questions = [];
-let answers = [];
-let current = 0;
-let player = "";
-let locked = false;
-let answerChecked = false;
+let questions=[];
+let answers=[];
+let current=0;
+let player="";
+let locked=false;
+let answerChecked=false;
+let logoTaps=0;
+
+document.getElementById("logo").addEventListener("click",()=>{
+ logoTaps++;
+ if(logoTaps>=10){
+  logoTaps=0;
+  document.getElementById("welcome").classList.add("hidden");
+  document.getElementById("leaderLogin").classList.remove("hidden");
+ }
+});
+
+function closeLeader(){
+ document.getElementById("leaderLogin").classList.add("hidden");
+ document.getElementById("welcome").classList.remove("hidden");
+ document.getElementById("leaderCode").value="";
+ document.getElementById("leaderError").textContent="";
+}
 
 function requestServer(params){
  return new Promise((resolve,reject)=>{
-  const callback = "ariaCallback_" + Date.now() + "_" +
-   Math.floor(Math.random()*1000000);
-
-  const script = document.createElement("script");
-
-  const timeout = setTimeout(()=>{
+  const callback="ariaCallback_"+Date.now()+"_"+Math.floor(Math.random()*1000000);
+  const script=document.createElement("script");
+  const timeout=setTimeout(()=>{
    cleanup();
    reject(new Error("زمان اتصال به سرور تمام شد."));
   },20000);
@@ -133,201 +183,245 @@ function requestServer(params){
    script.remove();
   }
 
-  window[callback] = data=>{
+  window[callback]=data=>{
    cleanup();
    resolve(data);
   };
 
-  script.onerror = ()=>{
+  script.onerror=()=>{
    cleanup();
    reject(new Error("ارتباط با سرور برقرار نشد."));
   };
 
-  const query = new URLSearchParams({
-   ...params,
-   callback:callback
-  });
-
-  script.src = API + "?" + query.toString();
+  const query=new URLSearchParams({...params,callback});
+  script.src=API+"?"+query.toString();
   document.body.appendChild(script);
  });
 }
 
 async function startQuiz(){
- const name = document.getElementById("playerName").value.trim();
- const error = document.getElementById("welcomeError");
- const btn = document.getElementById("startBtn");
+ const name=document.getElementById("playerName").value.trim();
+ const error=document.getElementById("welcomeError");
+ const btn=document.getElementById("startBtn");
 
  if(!name){
-  error.textContent = "لطفاً نام خود را وارد کن.";
+  error.textContent="لطفاً نام خود را وارد کن.";
   return;
  }
 
- player = name;
- btn.disabled = true;
- btn.textContent = "در حال اتصال...";
- error.textContent = "";
+ player=name;
+ btn.disabled=true;
+ btn.textContent="در حال اتصال...";
+ error.textContent="";
 
  try{
-  const data = await requestServer({action:"questions"});
-
-  if(data.status !== "OK" ||
-     !data.questions ||
-     data.questions.length !== 40){
+  const data=await requestServer({action:"questions"});
+  if(data.status!=="OK"||!data.questions||data.questions.length!==40){
    throw new Error("دریافت سؤال‌ها ناموفق بود.");
   }
 
-  questions = data.questions;
-  answers = Array(questions.length).fill(-1);
-  current = 0;
+  questions=data.questions;
+  answers=Array(questions.length).fill(-1);
+  current=0;
 
   document.getElementById("welcome").classList.add("hidden");
   document.getElementById("quiz").classList.remove("hidden");
-
   showQuestion();
-
  }catch(e){
-  error.textContent = e.message;
-  btn.disabled = false;
-  btn.textContent = "شروع آزمون";
+  error.textContent=e.message;
+  btn.disabled=false;
+  btn.textContent="شروع آزمون";
  }
 }
 
 function showQuestion(){
- locked = false;
- answerChecked = false;
+ locked=false;
+ answerChecked=false;
+ const q=questions[current];
 
- const q = questions[current];
+ document.getElementById("questionNumber").textContent="سؤال "+(current+1)+" از "+questions.length;
+ document.getElementById("answered").textContent="پاسخ داده شده: "+answers.filter(a=>a!==-1).length;
+ document.getElementById("progressBar").style.width=(current/questions.length*100)+"%";
+ document.getElementById("questionText").textContent=q.question;
 
- document.getElementById("questionNumber").textContent =
-  "سؤال " + (current+1) + " از " + questions.length;
-
- document.getElementById("answered").textContent =
-  "پاسخ داده شده: " + answers.filter(a=>a!==-1).length;
-
- document.getElementById("progressBar").style.width =
-  (current/questions.length*100) + "%";
-
- document.getElementById("questionText").textContent = q.question;
-
- const box = document.getElementById("options");
- box.innerHTML = "";
+ const box=document.getElementById("options");
+ box.innerHTML="";
 
  q.options.forEach((option,index)=>{
-  const button = document.createElement("button");
-  button.className = "option";
-  button.textContent = (index+1) + " ـ " + option;
-  button.onclick = ()=>selectAnswer(index);
+  const button=document.createElement("button");
+  button.className="option";
+  button.textContent=(index+1)+" ـ "+option;
+  button.onclick=()=>selectAnswer(index);
   box.appendChild(button);
  });
 
- const next = document.getElementById("nextBtn");
- next.disabled = true;
- next.textContent =
-  current === questions.length-1
-   ? "ثبت پاسخ‌ها و پایان آزمون"
-   : "سؤال بعدی";
-
- document.getElementById("feedback").textContent = "";
+ const next=document.getElementById("nextBtn");
+ next.disabled=true;
+ next.textContent=current===questions.length-1?"ثبت پاسخ‌ها و پایان آزمون":"سؤال بعدی";
+ document.getElementById("feedback").textContent="";
 }
 
 async function selectAnswer(index){
- if(locked) return;
+ if(locked)return;
+ locked=true;
+ answers[current]=index;
 
- locked = true;
- answers[current] = index;
-
- const buttons = document.querySelectorAll("#options .option");
+ const buttons=document.querySelectorAll("#options .option");
  buttons.forEach(button=>button.disabled=true);
 
- const feedback = document.getElementById("feedback");
- feedback.textContent = "در حال بررسی پاسخ...";
+ const feedback=document.getElementById("feedback");
+ feedback.textContent="در حال بررسی پاسخ...";
 
  try{
-  const data = await requestServer({
-   action:"check",
-   question:current,
-   answer:index
-  });
-
-  if(data.status !== "OK"){
-   throw new Error(data.message || "بررسی پاسخ ناموفق بود.");
-  }
+  const data=await requestServer({action:"check",question:current,answer:index});
+  if(data.status!=="OK")throw new Error(data.message||"بررسی پاسخ ناموفق بود.");
 
   buttons.forEach((button,i)=>{
-   if(i === data.correctIndex){
-    button.classList.add("correct");
-   }
-
-   if(i === index && !data.correct){
-    button.classList.add("wrong");
-   }
+   if(i===data.correctIndex)button.classList.add("correct");
+   if(i===index&&!data.correct)button.classList.add("wrong");
   });
 
-  feedback.textContent = data.correct
-   ? "آفرین! پاسخ درست است."
-   : "پاسخ اشتباه است؛ گزینه سبز پاسخ صحیح است.";
-
-  answerChecked = true;
-
-  document.getElementById("answered").textContent =
-   "پاسخ داده شده: " + answers.filter(a=>a!==-1).length;
-
-  document.getElementById("nextBtn").disabled = false;
-
+  feedback.textContent=data.correct?"آفرین! پاسخ درست است.":"پاسخ اشتباه است؛ گزینه سبز پاسخ صحیح است.";
+  answerChecked=true;
+  document.getElementById("answered").textContent="پاسخ داده شده: "+answers.filter(a=>a!==-1).length;
+  document.getElementById("nextBtn").disabled=false;
  }catch(e){
-  locked = false;
-  answers[current] = -1;
-
+  locked=false;
+  answers[current]=-1;
   buttons.forEach(button=>button.disabled=false);
-  feedback.textContent = e.message + "؛ دوباره انتخاب کن.";
+  feedback.textContent=e.message+"؛ دوباره انتخاب کن.";
  }
 }
 
 async function nextQuestion(){
- if(answers[current] === -1 || !answerChecked) return;
-
- if(current < questions.length-1){
+ if(answers[current]===-1||!answerChecked)return;
+ if(current<questions.length-1){
   current++;
   showQuestion();
   return;
  }
-
  await submitQuiz();
 }
 
 async function submitQuiz(){
- const btn = document.getElementById("nextBtn");
- btn.disabled = true;
- btn.textContent = "در حال ثبت نتیجه...";
+ const btn=document.getElementById("nextBtn");
+ btn.disabled=true;
+ btn.textContent="در حال ثبت نتیجه...";
 
  try{
-  const data = await requestServer({
-   action:"submit",
-   name:player,
-   answers:answers.join(",")
-  });
-
-  if(data.status !== "OK"){
-   throw new Error(data.message || "ثبت نتیجه انجام نشد.");
-  }
+  const data=await requestServer({action:"submit",name:player,answers:answers.join(",")});
+  if(data.status!=="OK")throw new Error(data.message||"ثبت نتیجه انجام نشد.");
 
   document.getElementById("quiz").classList.add("hidden");
   document.getElementById("result").classList.remove("hidden");
-
-  document.getElementById("scoreText").textContent =
-   data.score + " از " + data.total;
-
-  document.getElementById("percentText").textContent =
-   "درصد شما: " + data.percent + "٪";
-
-  document.getElementById("participantCode").textContent =
-   "کد شرکت‌کننده: " + data.code;
-
+  document.getElementById("scoreText").textContent=data.score+" از "+data.total;
+  document.getElementById("percentText").textContent="درصد شما: "+data.percent+"٪";
+  document.getElementById("participantCode").textContent="کد شرکت‌کننده: "+data.code;
  }catch(e){
-  document.getElementById("feedback").textContent = e.message;
-  btn.disabled = false;
-  btn.textContent = "تلاش دوباره برای ثبت نتیجه";
+  document.getElementById("feedback").textContent=e.message;
+  btn.disabled=false;
+  btn.textContent="تلاش دوباره برای ثبت نتیجه";
+ }
+}
+
+async function loginLeader(){
+ const code=document.getElementById("leaderCode").value.trim();
+ const error=document.getElementById("leaderError");
+ const btn=document.getElementById("leaderBtn");
+
+ if(!code){
+  error.textContent="لطفاً کد مدیریت را وارد کن.";
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="در حال بررسی...";
+
+ try{
+  const data=await requestServer({action:"admin",code});
+  if(data.status!=="OK")throw new Error(data.message||"کد مدیریت اشتباه است.");
+
+  document.getElementById("leaderLogin").classList.add("hidden");
+  document.getElementById("leaderPanel").classList.remove("hidden");
+  showResults(data);
+  await loadLeaderQuestions();
+ }catch(e){
+  error.textContent=e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="تأیید و ورود";
+ }
+}
+
+function showResults(data){
+ const rows=data.rows||data.results||[];
+ const head=document.getElementById("resultsHead");
+ const body=document.getElementById("resultsBody");
+ const stats=document.getElementById("leaderStats");
+
+ head.innerHTML="";
+ body.innerHTML="";
+
+ if(!Array.isArray(rows)||rows.length===0){
+  stats.textContent="هنوز نتیجه‌ای ثبت نشده است.";
+  return;
+ }
+
+ stats.textContent="تعداد نتایج ثبت‌شده: "+rows.length;
+
+ const headers=Array.isArray(rows[0])
+  ?rows[0].map((v,i)=>"ستون "+(i+1))
+  :Object.keys(rows[0]||{});
+
+ const tr=document.createElement("tr");
+ headers.forEach(h=>{
+  const th=document.createElement("th");
+  th.textContent=h;
+  tr.appendChild(th);
+ });
+ head.appendChild(tr);
+
+ rows.forEach(row=>{
+  const line=document.createElement("tr");
+  const values=Array.isArray(row)?row:headers.map(h=>row[h]);
+  values.forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value==null?"":String(value);
+   line.appendChild(td);
+  });
+  body.appendChild(line);
+ });
+}
+
+async function refreshLeader(){
+ const stats=document.getElementById("leaderStats");
+ stats.textContent="در حال به‌روزرسانی...";
+ try{
+  const code=document.getElementById("leaderCode").value.trim();
+  const data=await requestServer({action:"admin",code});
+  if(data.status!=="OK")throw new Error(data.message||"خطا در دریافت نتایج");
+  showResults(data);
+ }catch(e){
+  stats.textContent=e.message;
+ }
+}
+
+async function loadLeaderQuestions(){
+ const box=document.getElementById("leaderQuestions");
+ box.textContent="در حال دریافت سؤال‌ها...";
+ try{
+  const data=await requestServer({action:"questions"});
+  if(data.status!=="OK"||!Array.isArray(data.questions))throw new Error("دریافت سؤال‌ها ناموفق بود.");
+
+  box.innerHTML="";
+  data.questions.forEach((q,i)=>{
+   const item=document.createElement("div");
+   item.className="question-admin";
+   item.textContent=(i+1)+". "+q.question+" | "+q.options.map((o,j)=>(j+1)+") "+o).join(" ـ ");
+   box.appendChild(item);
+  });
+ }catch(e){
+  box.textContent=e.message;
  }
 }
 </script>
