@@ -3,432 +3,651 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARIA QUIZ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون هوشمند آریا</title>
+
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+
 *{box-sizing:border-box}
+
 body{
- margin:0;min-height:100vh;padding:18px;
- background:linear-gradient(135deg,#10002B,#240046,#3C096C);
- color:white;font-family:Tahoma,Arial,sans-serif;
- display:flex;justify-content:center;align-items:center
+  margin:0;
+  font-family:'Vazirmatn',Tahoma,sans-serif;
+  min-height:100vh;
+  color:#fff;
+  background:
+    radial-gradient(circle at 15% 15%,#6739a9 0,transparent 35%),
+    radial-gradient(circle at 85% 85%,#a52d80 0,transparent 35%),
+    linear-gradient(135deg,#100d2b,#211342,#31164c);
+  padding:20px;
 }
+
 .container{
- width:100%;max-width:650px;background:#240046;
- border:1px solid #7209B7;border-radius:25px;
- padding:25px;box-shadow:0 15px 45px #0008
+  width:100%;
+  max-width:750px;
+  margin:25px auto;
 }
-header{text-align:center;margin-bottom:25px}
-.logo{font-size:32px;font-weight:bold;color:#F72585;cursor:pointer;user-select:none}
-.subtitle{color:#D8C5EC;margin-top:10px}
-input{
- width:100%;padding:16px;margin:7px 0;
- border:2px solid #7209B7;border-radius:13px;
- background:#10002B;color:white;font-size:17px;
- text-align:center;outline:none
+
+.card{
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.17);
+  border-radius:25px;
+  padding:28px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  backdrop-filter:blur(15px);
 }
-button{
- width:100%;padding:15px;margin-top:15px;
- border:0;border-radius:13px;
- background:linear-gradient(90deg,#7209B7,#F72585);
- color:white;font-size:17px;font-weight:bold;cursor:pointer
+
+.logo{
+  width:85px;
+  height:85px;
+  margin:0 auto 15px;
+  border-radius:25px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:42px;
+  background:linear-gradient(135deg,#ff65b5,#8d5cff);
+  box-shadow:0 10px 30px #a84dca55;
+  cursor:pointer;
+  user-select:none;
 }
-button:disabled{opacity:.6;cursor:not-allowed}
+
+h1,h2,h3{text-align:center;margin-top:8px}
+h1{font-size:29px}
+h2{font-size:23px}
+p{text-align:center;line-height:2;color:#e4dff2}
+
+.input{
+  width:100%;
+  padding:15px;
+  border:1px solid #ffffff35;
+  border-radius:14px;
+  background:#ffffff12;
+  color:white;
+  font-family:inherit;
+  font-size:16px;
+  outline:none;
+  margin:10px 0;
+  text-align:center;
+}
+
+.input::placeholder{color:#d1c5df}
+
+.btn{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:14px;
+  margin-top:12px;
+  font-family:inherit;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  color:white;
+  background:linear-gradient(100deg,#a64fff,#e64da7);
+  box-shadow:0 7px 20px #a64fff35;
+  transition:.2s;
+}
+
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.btn.secondary{
+  background:#ffffff17;
+  border:1px solid #ffffff35;
+  box-shadow:none;
+}
+
 .hidden{display:none!important}
+
+.topline{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:20px;
+  color:#e7dafa;
+  font-size:14px;
+}
+
 .progress{
- height:10px;background:#10002B;border-radius:20px;
- overflow:hidden;margin:15px 0
+  width:100%;
+  height:9px;
+  background:#ffffff20;
+  border-radius:20px;
+  overflow:hidden;
+  margin:15px 0 25px;
 }
-.progress div{
- height:100%;width:0;background:#F72585;transition:width .3s
+
+.progress-bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#ff65b5,#9b69ff);
+  border-radius:20px;
+  transition:.3s;
 }
-.info{display:flex;justify-content:space-between;color:#E4CFFF;font-size:13px}
+
 .question{
- background:#10002B;padding:20px;border-radius:15px;
- font-size:19px;line-height:2;margin:18px 0
+  font-size:21px;
+  font-weight:800;
+  line-height:2;
+  margin:20px 0;
+  text-align:right;
 }
+
 .option{
- width:100%;text-align:right;background:#3C096C;
- border:1px solid #7209B7;padding:14px;margin:8px 0;
- border-radius:12px;color:white;font-size:16px;cursor:pointer
+  width:100%;
+  text-align:right;
+  padding:15px;
+  margin:8px 0;
+  border-radius:14px;
+  border:1px solid #ffffff25;
+  background:#ffffff0d;
+  color:white;
+  font-family:inherit;
+  font-size:16px;
+  cursor:pointer;
+  transition:.2s;
 }
-.option.correct{background:#16C784;border:2px solid #16C784;color:white}
-.option.wrong{background:#F04455;border:2px solid #F04455;color:white}
-.option:disabled{opacity:1;cursor:not-allowed}
-.result{text-align:center;padding:20px 0}
-.score{font-size:48px;color:#F72585;font-weight:bold;margin:15px}
-.small{font-size:13px;color:#D8C5EC;line-height:2}
-.error{color:#FFD0D5;text-align:center;margin-top:12px;line-height:2}
-.panel-title{color:#F72585;text-align:center}
-.admin-card{
- background:#10002B;border:1px solid #7209B7;
- border-radius:14px;padding:15px;margin:12px 0;line-height:2
+
+.option:hover{background:#ffffff20}
+.option.selected{
+  background:#9b5bdb55;
+  border:2px solid #e18bff;
 }
-.table-wrap{overflow-x:auto;margin-top:15px}
-table{width:100%;border-collapse:collapse;min-width:400px}
-th,td{border:1px solid #7209B7;padding:10px;text-align:center;font-size:13px}
-th{background:#3C096C;color:#F72585}
-td{background:#10002B}
-.question-admin{background:#10002B;padding:12px;border-radius:10px;margin:10px 0;line-height:2}
+
+.option:disabled{cursor:default}
+
+.message{
+  text-align:center;
+  padding:12px;
+  border-radius:12px;
+  margin-top:12px;
+  background:#ffffff12;
+  color:#f1e8ff;
+}
+
+.score{
+  font-size:55px;
+  font-weight:900;
+  text-align:center;
+  color:#ffb4e1;
+  margin:15px;
+}
+
+.small{font-size:13px;color:#cfc3df}
+
+.table-wrap{
+  overflow-x:auto;
+  margin-top:18px;
+  border-radius:12px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:500px;
+  background:#ffffff0b;
+}
+
+th,td{
+  padding:12px;
+  text-align:center;
+  border-bottom:1px solid #ffffff20;
+  font-size:13px;
+}
+
+th{background:#ffffff18;color:#ffd2f0}
+
+.question-admin{
+  background:#ffffff0c;
+  padding:14px;
+  border-radius:13px;
+  margin:10px 0;
+  line-height:2;
+}
+
+.question-admin small{color:#e5c7ff}
+
+.footer{
+  text-align:center;
+  font-size:12px;
+  color:#bdb0ce;
+  margin-top:20px;
+}
+
+@media(max-width:500px){
+  body{padding:12px}
+  .card{padding:20px 16px}
+  h1{font-size:24px}
+  .question{font-size:18px}
+}
 </style>
 </head>
+
 <body>
 <div class="container">
 
-<header>
- <div class="logo" id="logo">ARIA QUIZ</div>
- <div class="subtitle">آزمون هوشمند دانایی</div>
-</header>
+  <!-- صفحه شروع -->
+  <section id="welcome" class="card">
+    <div class="logo" id="logo">🧠</div>
+    <h1>آزمون هوشمند آریا</h1>
+    <p>به سامانه آزمون آنلاین خوش آمدید</p>
+    <p>علوم پایه اول | درس ششم<br>زمین، خانهٔ پرآب ما</p>
 
-<section id="welcome">
- <h2>به آزمون خوش آمدی!</h2>
- <p class="small">برای شروع، نام خودت را وارد کن.</p>
- <input id="playerName" maxlength="50" placeholder="نام شما چیست؟">
- <button id="startBtn" onclick="startQuiz()">شروع آزمون</button>
- <div id="welcomeError" class="error"></div>
-</section>
+    <input id="studentName" class="input"
+      type="text" maxlength="35"
+      placeholder="نام خود را وارد کنید">
 
-<section id="leaderLogin" class="hidden">
- <h2 class="panel-title">ورود مدیریت</h2>
- <p class="small">کد مدیریت را وارد کنید.</p>
- <input id="leaderCode" type="password" placeholder="کد مدیریت">
- <button id="leaderBtn" onclick="loginLeader()">تأیید و ورود</button>
- <button onclick="closeLeader()">بازگشت</button>
- <div id="leaderError" class="error"></div>
-</section>
+    <button class="btn" id="startBtn" onclick="startQuiz()">
+      شروع آزمون
+    </button>
 
-<section id="leaderPanel" class="hidden">
- <h2 class="panel-title">پنل مدیریت ARIA QUIZ</h2>
- <p class="small">به پنل مدیریت خوش آمدی.</p>
+    <div id="welcomeMessage" class="message hidden"></div>
+    <div class="footer">سامانه آموزشی آریا</div>
+  </section>
 
- <div class="admin-card">
-  <h3>امتیاز شرکت‌کنندگان</h3>
-  <div id="leaderStats" class="small">در حال دریافت اطلاعات...</div>
-  <div class="table-wrap">
-   <table>
-    <thead id="resultsHead"></thead>
-    <tbody id="resultsBody"></tbody>
-   </table>
-  </div>
-  <button onclick="refreshLeader()">به‌روزرسانی امتیازها</button>
- </div>
+  <!-- صفحه آزمون -->
+  <section id="quiz" class="card hidden">
+    <div class="topline">
+      <span id="studentLabel"></span>
+      <span id="questionCounter"></span>
+    </div>
 
- <div class="admin-card">
-  <h3>سؤال‌های آزمون</h3>
-  <div id="leaderQuestions" class="small">در حال دریافت سؤال‌ها...</div>
-  <button onclick="loadLeaderQuestions()">به‌روزرسانی سؤال‌ها</button>
- </div>
-</section>
+    <div class="progress">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
 
-<section id="quiz" class="hidden">
- <div class="info">
-  <span id="questionNumber"></span>
-  <span id="answered"></span>
- </div>
- <div class="progress"><div id="progressBar"></div></div>
- <div class="question" id="questionText"></div>
- <div id="options"></div>
- <div id="feedback" class="error"></div>
- <button id="nextBtn" disabled onclick="nextQuestion()">سؤال بعدی</button>
-</section>
+    <div id="questionText" class="question"></div>
+    <div id="options"></div>
 
-<section id="result" class="hidden result">
- <h2>آزمون به پایان رسید!</h2>
- <div class="score" id="scoreText"></div>
- <h3 id="percentText"></h3>
- <p id="participantCode" class="small"></p>
- <p class="small">نتیجه آزمون شما ثبت شد.</p>
- <button onclick="location.reload()">آزمون دوباره</button>
-</section>
+    <div id="answerMessage" class="message hidden"></div>
+
+    <button id="nextBtn" class="btn" onclick="nextQuestion()" disabled>
+      سؤال بعدی
+    </button>
+  </section>
+
+  <!-- نتیجه -->
+  <section id="result" class="card hidden">
+    <div class="logo">🏆</div>
+    <h2>آزمون به پایان رسید!</h2>
+    <p id="resultName"></p>
+    <div id="resultScore" class="score">۰٪</div>
+    <h3 id="resultCorrect"></h3>
+    <p id="resultMessage"></p>
+    <p class="small">نتیجه شما در سامانه ثبت شد.</p>
+    <button class="btn secondary" onclick="location.reload()">
+      بازگشت به صفحه اول
+    </button>
+  </section>
+
+  <!-- ورود مدیریت -->
+  <section id="leaderLogin" class="card hidden">
+    <div class="logo">🔐</div>
+    <h2>ورود مدیر سامانه</h2>
+    <input id="adminPassword" class="input"
+      type="password" placeholder="رمز مدیریت">
+    <button class="btn" onclick="adminLogin()">ورود</button>
+    <button class="btn secondary" onclick="showPage('welcome')">
+      بازگشت
+    </button>
+    <div id="adminLoginMessage" class="message hidden"></div>
+  </section>
+
+  <!-- پنل مدیریت -->
+  <section id="leaderPanel" class="card hidden">
+    <div class="logo">👑</div>
+    <h2>پنل مدیریت</h2>
+    <p>مدیریت آزمون و مشاهده نتایج دانش‌آموزان</p>
+
+    <div id="adminStats" class="message">در حال دریافت اطلاعات...</div>
+
+    <h3>نتایج آزمون‌ها</h3>
+    <div id="resultsArea"></div>
+
+    <h3 style="margin-top:30px">سؤال‌های آزمون</h3>
+    <div id="adminQuestions"></div>
+  </section>
 
 </div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbyqbXB4Mtuyr5TsNlxiv5sJ5X1V3qBhbt_Q6oCzeVfQ0aALVL6W_XG68GTcgmhY2G-5/exec";
+const API = "https://script.google.com/macros/s/AKfycbxJiaDc8aSe1botIM1wk11SKQ64CkjOMeHXYBVR0OmRbQ7XQ5i8sFu1Bg3M01DzLHV96A/exec";
 
-let questions=[];
-let answers=[];
-let current=0;
-let player="";
-let locked=false;
-let answerChecked=false;
-let logoTaps=0;
-let adminCode="";
+let questions = [];
+let answers = [];
+let currentQuestion = 0;
+let playerName = "";
+let logoTaps = 0;
+let adminCode = "";
+let callbackNumber = 0;
 
+const pages = [
+  "welcome",
+  "quiz",
+  "result",
+  "leaderLogin",
+  "leaderPanel"
+];
+
+function showPage(id){
+  pages.forEach(page=>{
+    document.getElementById(page).classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+/* ارتباط با سرور از طریق JSONP */
+function requestServer(params){
+  return new Promise((resolve,reject)=>{
+    const callbackName = "ariaCallback" + (++callbackNumber);
+    const script = document.createElement("script");
+    let finished = false;
+
+    const timer = setTimeout(()=>{
+      finish();
+      reject(new Error("زمان اتصال به سرور تمام شد."));
+    },20000);
+
+    function finish(){
+      if(finished) return;
+      finished = true;
+      clearTimeout(timer);
+      script.remove();
+      delete window[callbackName];
+    }
+
+    window[callbackName] = function(data){
+      finish();
+      resolve(data);
+    };
+
+    const query = new URLSearchParams({
+      ...params,
+      callback: callbackName
+    });
+
+    script.src = API + "?" + query.toString();
+
+    script.onerror = function(){
+      finish();
+      reject(new Error("ارتباط با سرور برقرار نشد."));
+    };
+
+    document.body.appendChild(script);
+  });
+}
+
+/* ده بار لمس لوگو برای ورود مدیر */
 document.getElementById("logo").addEventListener("click",()=>{
- logoTaps++;
- if(logoTaps>=10){
-  logoTaps=0;
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("leaderLogin").classList.remove("hidden");
- }
+  logoTaps++;
+
+  if(logoTaps >= 10){
+    logoTaps = 0;
+    document.getElementById("adminPassword").value = "";
+    document.getElementById("adminLoginMessage").classList.add("hidden");
+    showPage("leaderLogin");
+  }
 });
 
-function closeLeader(){
- document.getElementById("leaderLogin").classList.add("hidden");
- document.getElementById("welcome").classList.remove("hidden");
- document.getElementById("leaderCode").value="";
- document.getElementById("leaderError").textContent="";
-}
-
-function requestServer(params){
- return new Promise((resolve,reject)=>{
-  const callback="ariaCallback_"+Date.now()+"_"+Math.floor(Math.random()*1000000);
-  const script=document.createElement("script");
-  const timeout=setTimeout(()=>{
-   cleanup();
-   reject(new Error("زمان اتصال به سرور تمام شد."));
-  },20000);
-
-  function cleanup(){
-   clearTimeout(timeout);
-   delete window[callback];
-   script.remove();
-  }
-
-  window[callback]=data=>{
-   cleanup();
-   resolve(data);
-  };
-
-  script.onerror=()=>{
-   cleanup();
-   reject(new Error("ارتباط با سرور برقرار نشد."));
-  };
-
-  const query=new URLSearchParams({...params,callback});
-  script.src=API+"?"+query.toString();
-  document.body.appendChild(script);
- });
-}
-
+/* شروع آزمون */
 async function startQuiz(){
- const name=document.getElementById("playerName").value.trim();
- const error=document.getElementById("welcomeError");
- const btn=document.getElementById("startBtn");
+  const name = document.getElementById("studentName").value.trim();
+  const message = document.getElementById("welcomeMessage");
+  const button = document.getElementById("startBtn");
 
- if(!name){
-  error.textContent="لطفاً نام خود را وارد کن.";
-  return;
- }
-
- player=name;
- btn.disabled=true;
- btn.textContent="در حال اتصال...";
- error.textContent="";
-
- try{
-  const data=await requestServer({action:"questions"});
-  if(data.status!=="OK"||!data.questions||data.questions.length!==40){
-   throw new Error("دریافت سؤال‌ها ناموفق بود.");
+  if(!name){
+    message.textContent = "لطفاً نام خود را وارد کنید.";
+    message.classList.remove("hidden");
+    return;
   }
 
-  questions=data.questions;
-  answers=Array(questions.length).fill(-1);
-  current=0;
+  playerName = name;
+  button.disabled = true;
+  button.textContent = "در حال دریافت سؤال‌ها...";
 
-  document.getElementById("welcome").classList.add("hidden");
-  document.getElementById("quiz").classList.remove("hidden");
-  showQuestion();
- }catch(e){
-  error.textContent=e.message;
-  btn.disabled=false;
-  btn.textContent="شروع آزمون";
- }
+  try{
+    const data = await requestServer({action:"questions"});
+
+    if(!data.ok || !Array.isArray(data.questions) || data.questions.length !== 20){
+      throw new Error("سؤال‌های آزمون به‌درستی دریافت نشدند.");
+    }
+
+    questions = data.questions;
+    answers = Array(questions.length).fill(null);
+    currentQuestion = 0;
+
+    document.getElementById("studentLabel").textContent = "دانش‌آموز: " + playerName;
+
+    showPage("quiz");
+    showQuestion();
+
+  }catch(error){
+    message.textContent = error.message;
+    message.classList.remove("hidden");
+  }finally{
+    button.disabled = false;
+    button.textContent = "شروع آزمون";
+  }
 }
 
+/* نمایش سؤال */
 function showQuestion(){
- locked=false;
- answerChecked=false;
- const q=questions[current];
+  const q = questions[currentQuestion];
 
- document.getElementById("questionNumber").textContent="سؤال "+(current+1)+" از "+questions.length;
- document.getElementById("answered").textContent="پاسخ داده شده: "+answers.filter(a=>a!==-1).length;
- document.getElementById("progressBar").style.width=(current/questions.length*100)+"%";
- document.getElementById("questionText").textContent=q.question;
+  document.getElementById("questionCounter").textContent =
+    "سؤال " + (currentQuestion + 1) + " از " + questions.length;
 
- const box=document.getElementById("options");
- box.innerHTML="";
+  document.getElementById("progressBar").style.width =
+    ((currentQuestion + 1) / questions.length * 100) + "%";
 
- q.options.forEach((option,index)=>{
-  const button=document.createElement("button");
-  button.className="option";
-  button.textContent=(index+1)+" ـ "+option;
-  button.onclick=()=>selectAnswer(index);
-  box.appendChild(button);
- });
+  document.getElementById("questionText").textContent = q.question;
 
- const next=document.getElementById("nextBtn");
- next.disabled=true;
- next.textContent=current===questions.length-1?"ثبت پاسخ‌ها و پایان آزمون":"سؤال بعدی";
- document.getElementById("feedback").textContent="";
+  const optionsArea = document.getElementById("options");
+  optionsArea.innerHTML = "";
+
+  q.options.forEach((option,index)=>{
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent = (index + 1) + " ـ " + option;
+    button.onclick = ()=>selectAnswer(index);
+    optionsArea.appendChild(button);
+  });
+
+  document.getElementById("answerMessage").classList.add("hidden");
+
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = true;
+  nextBtn.textContent =
+    currentQuestion === questions.length - 1
+      ? "ثبت نهایی آزمون"
+      : "سؤال بعدی";
 }
 
-async function selectAnswer(index){
- if(locked)return;
- locked=true;
- answers[current]=index;
+/* ثبت انتخاب دانش‌آموز */
+function selectAnswer(index){
+  if(answers[currentQuestion] !== null) return;
 
- const buttons=document.querySelectorAll("#options .option");
- buttons.forEach(button=>button.disabled=true);
+  answers[currentQuestion] = index;
 
- const feedback=document.getElementById("feedback");
- feedback.textContent="در حال بررسی پاسخ...";
-
- try{
-  const data=await requestServer({action:"check",question:current,answer:index});
-  if(data.status!=="OK")throw new Error(data.message||"بررسی پاسخ ناموفق بود.");
+  const buttons = document.querySelectorAll(".option");
 
   buttons.forEach((button,i)=>{
-   if(i===data.correctIndex)button.classList.add("correct");
-   if(i===index&&!data.correct)button.classList.add("wrong");
+    button.disabled = true;
+    if(i === index) button.classList.add("selected");
   });
 
-  feedback.textContent=data.correct?"آفرین! پاسخ درست است.":"پاسخ اشتباه است؛ گزینه سبز پاسخ صحیح است.";
-  answerChecked=true;
-  document.getElementById("answered").textContent="پاسخ داده شده: "+answers.filter(a=>a!==-1).length;
-  document.getElementById("nextBtn").disabled=false;
- }catch(e){
-  locked=false;
-  answers[current]=-1;
-  buttons.forEach(button=>button.disabled=false);
-  feedback.textContent=e.message+"؛ دوباره انتخاب کن.";
- }
+  const message = document.getElementById("answerMessage");
+  message.textContent = "پاسخ شما ثبت شد.";
+  message.classList.remove("hidden");
+
+  document.getElementById("nextBtn").disabled = false;
 }
 
+/* رفتن به سؤال بعدی یا ثبت نهایی */
 async function nextQuestion(){
- if(answers[current]===-1||!answerChecked)return;
- if(current<questions.length-1){
-  current++;
-  showQuestion();
-  return;
- }
- await submitQuiz();
+  if(answers[currentQuestion] === null) return;
+
+  if(currentQuestion < questions.length - 1){
+    currentQuestion++;
+    showQuestion();
+  }else{
+    await submitQuiz();
+  }
 }
 
+/* ارسال نتیجه به گوگل شیت */
 async function submitQuiz(){
- const btn=document.getElementById("nextBtn");
- btn.disabled=true;
- btn.textContent="در حال ثبت نتیجه...";
+  const button = document.getElementById("nextBtn");
+  button.disabled = true;
+  button.textContent = "در حال ثبت نتیجه...";
 
- try{
-  const data=await requestServer({action:"submit",name:player,answers:answers.join(",")});
-  if(data.status!=="OK")throw new Error(data.message||"ثبت نتیجه انجام نشد.");
+  try{
+    const data = await requestServer({
+      action:"submit",
+      name:playerName,
+      answers:JSON.stringify(answers)
+    });
 
-  document.getElementById("quiz").classList.add("hidden");
-  document.getElementById("result").classList.remove("hidden");
-  document.getElementById("scoreText").textContent=data.score+" از "+data.total;
-  document.getElementById("percentText").textContent="درصد شما: "+data.percent+"٪";
-  document.getElementById("participantCode").textContent="کد شرکت‌کننده: "+data.code;
- }catch(e){
-  document.getElementById("feedback").textContent=e.message;
-  btn.disabled=false;
-  btn.textContent="تلاش دوباره برای ثبت نتیجه";
- }
+    if(!data.ok){
+      throw new Error(data.error || "ثبت نتیجه ناموفق بود.");
+    }
+
+    document.getElementById("resultName").textContent =
+      "نام دانش‌آموز: " + data.name;
+
+    document.getElementById("resultScore").textContent =
+      data.score + "٪";
+
+    document.getElementById("resultCorrect").textContent =
+      data.correct + " پاسخ درست از " + data.total + " سؤال";
+
+    let resultMessage = "آفرین! آزمون را به پایان رساندی.";
+
+    if(data.score === 100){
+      resultMessage = "عالی بود! همه پاسخ‌ها درست بودند.";
+    }else if(data.score >= 70){
+      resultMessage = "آفرین! نتیجه خوبی گرفتی.";
+    }else if(data.score >= 50){
+      resultMessage = "خوب بود؛ با تمرین بیشتر بهتر می‌شوی.";
+    }else{
+      resultMessage = "نگران نباش؛ با مرور درس می‌توانی بهتر شوی.";
+    }
+
+    document.getElementById("resultMessage").textContent = resultMessage;
+    showPage("result");
+
+  }catch(error){
+    const message = document.getElementById("answerMessage");
+    message.textContent = error.message + " دوباره دکمه ثبت را بزن.";
+    message.classList.remove("hidden");
+    button.disabled = false;
+    button.textContent = "تلاش دوباره برای ثبت";
+  }
 }
 
-async function loginLeader(){
- const code=document.getElementById("leaderCode").value.trim();
- const error=document.getElementById("leaderError");
- const btn=document.getElementById("leaderBtn");
+/* ورود مدیر */
+async function adminLogin(){
+  const code = document.getElementById("adminPassword").value.trim();
+  const message = document.getElementById("adminLoginMessage");
 
- if(!code){
-  error.textContent="لطفاً کد مدیریت را وارد کن.";
-  return;
- }
+  if(!code){
+    message.textContent = "رمز مدیریت را وارد کنید.";
+    message.classList.remove("hidden");
+    return;
+  }
 
- btn.disabled=true;
- btn.textContent="در حال بررسی...";
- error.textContent="";
+  message.textContent = "در حال بررسی رمز...";
+  message.classList.remove("hidden");
 
- try{
-  const data=await requestServer({action:"admin",code});
-  if(data.status!=="OK")throw new Error(data.message||"کد مدیریت اشتباه است.");
+  try{
+    const data = await requestServer({
+      action:"admin",
+      code:code
+    });
 
-  adminCode=code;
+    if(!data.ok){
+      throw new Error(data.error || "رمز اشتباه است.");
+    }
 
-  document.getElementById("leaderLogin").classList.add("hidden");
-  document.getElementById("leaderPanel").classList.remove("hidden");
+    adminCode = code;
+    showPage("leaderPanel");
+    renderAdmin(data);
 
-  showResults(data);
-  await loadLeaderQuestions();
- }catch(e){
-  error.textContent=e.message;
- }finally{
-  btn.disabled=false;
-  btn.textContent="تأیید و ورود";
- }
+  }catch(error){
+    message.textContent = error.message;
+  }
 }
 
-function showResults(data){
- const rows=data.rows||data.results||[];
- const head=document.getElementById("resultsHead");
- const body=document.getElementById("resultsBody");
- const stats=document.getElementById("leaderStats");
+/* نمایش اطلاعات پنل مدیریت */
+function renderAdmin(data){
+  const rows = Array.isArray(data.rows) ? data.rows : [];
 
- head.innerHTML="";
- body.innerHTML="";
+  document.getElementById("adminStats").textContent =
+    "تعداد شرکت‌کنندگان ثبت‌شده: " +
+    (data.totalParticipants ?? rows.length);
 
- if(!Array.isArray(rows)||rows.length===0){
-  stats.textContent="هنوز نتیجه‌ای ثبت نشده است.";
-  return;
- }
+  const resultsArea = document.getElementById("resultsArea");
 
- stats.textContent="تعداد نتایج ثبت‌شده: "+rows.length;
+  if(rows.length === 0){
+    resultsArea.innerHTML =
+      '<div class="message">هنوز نتیجه‌ای ثبت نشده است.</div>';
+  }else{
+    let html = `
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>تاریخ</th>
+            <th>نام</th>
+            <th>تعداد سؤال</th>
+            <th>پاسخ درست</th>
+            <th>درصد</th>
+          </tr>
+        </thead>
+        <tbody>`;
 
- const headers=Array.isArray(rows[0])
-  ?rows[0].map((v,i)=>"ستون "+(i+1))
-  :Object.keys(rows[0]||{});
+    rows.slice().reverse().forEach(row=>{
+      html += `
+        <tr>
+          <td>${escapeHTML(row.date)}</td>
+          <td>${escapeHTML(row.name)}</td>
+          <td>${escapeHTML(row.total)}</td>
+          <td>${escapeHTML(row.correct)}</td>
+          <td>${escapeHTML(row.score)}٪</td>
+        </tr>`;
+    });
 
- const tr=document.createElement("tr");
- headers.forEach(h=>{
-  const th=document.createElement("th");
-  th.textContent=h;
-  tr.appendChild(th);
- });
- head.appendChild(tr);
+    html += "</tbody></table></div>";
+    resultsArea.innerHTML = html;
+  }
 
- rows.forEach(row=>{
-  const line=document.createElement("tr");
-  const values=Array.isArray(row)?row:headers.map(h=>row[h]);
-  values.forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value==null?"":String(value);
-   line.appendChild(td);
-  });
-  body.appendChild(line);
- });
-}
+  const questionArea = document.getElementById("adminQuestions");
 
-async function refreshLeader(){
- const stats=document.getElementById("leaderStats");
- stats.textContent="در حال به‌روزرسانی...";
- try{
-  const data=await requestServer({action:"admin",code:adminCode});
-  if(data.status!=="OK")throw new Error(data.message||"خطا در دریافت نتایج");
-  showResults(data);
- }catch(e){
-  stats.textContent=e.message;
- }
-}
-
-async function loadLeaderQuestions(){
- const box=document.getElementById("leaderQuestions");
- box.textContent="در حال دریافت سؤال‌ها...";
- try{
-  const data=await requestServer({action:"questions"});
-  if(data.status!=="OK"||!Array.isArray(data.questions))throw new Error("دریافت سؤال‌ها ناموفق بود.");
-
-  box.innerHTML="";
-  data.questions.forEach((q,i)=>{
-   const item=document.createElement("div");
-   item.className="question-admin";
-   item.textContent=(i+1)+". "+q.question+" | "+q.options.map((o,j)=>(j+1)+") "+o).join(" ـ ");
-   box.appendChild(item);
-  });
- }catch(e){
-  box.textContent=e.message;
- }
+  if(Array.isArray(data.questions)){
+    questionArea.innerHTML = data.questions.map((q,i)=>`
+      <div class="question-admin">
+        <strong>سؤال ${i+1}:</strong>
+        ${escapeHTML(q.question)}
+        <br>
+        <small>${q.options.map(escapeHTML).join(" | ")}</small>
+      </div>
+    `).join("");
+  }else{
+    questionArea.textContent = "سؤال‌ها دریافت نشدند.";
+  }
 }
 </script>
 </body>
